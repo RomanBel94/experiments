@@ -14,7 +14,7 @@ namespace views = std::views;
 inline void recursive_print_directory(const fs::path& path)
 {
     rng::for_each(fs::recursive_directory_iterator(path), [](const auto& entry)
-                  { std::cout << std::format("{}\n", entry.path().string()); });
+                  { std::cout << std::format("{}\n", entry.path().c_str()); });
 }
 
 int main(int argc, char** argv)
