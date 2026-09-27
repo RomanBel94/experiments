@@ -1,46 +1,12 @@
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cstdint>
 #include <format>
-#include <iomanip>
 #include <iostream>
 #include <ranges>
 #include <regex>
 #include <source_location>
 #include <sstream>
-
-class Timer final
-{
-    using clock = std::chrono::steady_clock;
-    using time_point = std::chrono::steady_clock::time_point;
-    using duration = std::chrono::duration<double>;
-
-public:
-    template <class Callable, typename... Args>
-    inline void operator()(Callable&& func_object, Args&&... args) const
-    {
-        time_point start{clock::now()};
-        func_object(std::forward<Args>(args)...);
-        duration time_passed{
-            std::chrono::duration_cast<duration>(clock::now() - start)};
-
-        std::clog << std::format("Time passed: {:.5}s\n", time_passed.count());
-    }
-
-    template <typename ReturnType, class Callable, typename... Args>
-    inline ReturnType operator()(Callable&& func_object, Args&&... args) const
-    {
-        time_point start{clock::now()};
-        ReturnType temp = func_object(std::forward<Args>(args)...);
-        duration time_passed{
-            std::chrono::duration_cast<duration>(clock::now() - start)};
-
-        std::clog << std::format("Time passed: {:.5}s\n", time_passed.count());
-
-        return temp;
-    }
-};
 
 class IPaddress final
 {
@@ -103,8 +69,6 @@ public:
         octets.at(index) = octet;
     }
 
-    inline operator std::string() const noexcept { return to_string(); }
-
     inline operator uint32_t() const noexcept { return to_uint32(); }
 
     static inline void validate_ip(const std::string& addr)
@@ -133,13 +97,6 @@ public:
         return result;
     }
 };
-
-inline std::ostream& operator<<(std::ostream& stream,
-                                const IPaddress& addr) noexcept
-{
-    stream << addr.to_string();
-    return stream;
-}
 
 template <typename Integer>
 inline void show_bits(Integer num)
@@ -185,7 +142,6 @@ inline void describe_IP(const IPaddress& addr)
 
 int main(int argc, char* argv[])
 {
-    Timer measure;
     IPaddress addr;
     std::string input;
 
@@ -201,7 +157,6 @@ int main(int argc, char* argv[])
 
         try
         {
-            addr = measure.operator()<IPaddress>(IPaddress::create_IP, input);
             describe_IP(addr);
         }
         catch (const std::exception& e)
