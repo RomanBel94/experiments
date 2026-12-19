@@ -88,3 +88,5 @@ add_executable(morze_coder ${CMAKE_CURRENT_SOURCE_DIR}/src/morze_coder.cpp)
 add_executable(accumulate_strings ${CMAKE_CURRENT_SOURCE_DIR}/src/accumulate_strings.cpp)
 
 add_executable(dir_scanner ${CMAKE_CURRENT_SOURCE_DIR}/src/dir_scanner.cpp)
+
+add_executable(unique_pointer ${CMAKE_CURRENT_SOURCE_DIR}/src/unique_pointer.cpp)
