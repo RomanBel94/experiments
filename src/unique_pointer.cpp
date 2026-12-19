@@ -67,7 +67,7 @@ public:
 
 private:
     pointer m_ptr;
-    deleter m_deleter;
+    [[no_unique_address]] deleter m_deleter;
 };
 
 template <typename _T, typename _Del>
