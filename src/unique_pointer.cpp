@@ -10,12 +10,11 @@ namespace experimental
 template <typename _T>
 struct default_delete
 {
-    using type = _T;
-    using pointer = type*;
+    constexpr default_delete() noexcept = default;
 
-    void operator()(pointer ptr)
+    constexpr void operator()(_T* ptr) const noexcept
     {
-        static_assert(sizeof(type) > 0, "Can't delete incomplete type!");
+        static_assert(sizeof(_T) > 0, "Can't delete incomplete type!");
         delete ptr;
     }
 };
@@ -23,12 +22,11 @@ struct default_delete
 template <typename _T>
 struct default_delete<_T[]>
 {
-    using type = _T;
-    using pointer = type*;
+    constexpr default_delete() noexcept = default;
 
-    void operator()(pointer ptr)
+    constexpr void operator()(_T* ptr) const noexcept
     {
-        static_assert(sizeof(type) > 0, "Can't delete incomplete type!");
+        static_assert(sizeof(_T) > 0, "Can't delete incomplete type!");
         delete[] ptr;
     }
 };
@@ -64,6 +62,7 @@ public:
 
     pointer operator->();
     reference operator*();
+    reference operator[](size_t index);
 
 private:
     pointer m_ptr;
@@ -145,6 +144,12 @@ unique_ptr<_T, _Del>::reference unique_ptr<_T, _Del>::operator*()
     return *m_ptr;
 }
 
+template <typename _T, typename _Del>
+unique_ptr<_T, _Del>::reference unique_ptr<_T, _Del>::operator[](size_t index)
+{
+    return m_ptr[index];
+}
+
 template <typename _T, typename _Del = default_delete<_T>, typename... Args>
 unique_ptr<_T, _Del> make_unique(Args... args)
 {
@@ -163,6 +168,13 @@ int main()
 
     auto s_ptr = experimental::make_unique<std::string>("HelloWorld");
     std::cout << *s_ptr << std::endl;
+
+    experimental::unique_ptr i_arr =
+        new int[10](42, 42, 42, 42, 42, 42, 42, 42, 42, 42);
+    for (int i = 0; i < 10; ++i)
+        std::cout << i_arr[i] << ' ';
+
+    std::cout << std::endl;
 
     return EXIT_SUCCESS;
 }
