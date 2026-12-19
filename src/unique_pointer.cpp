@@ -7,7 +7,33 @@
 namespace experimental
 {
 
-template <typename _T, typename _Del = std::default_delete<_T>>
+template <typename _T>
+struct default_delete
+{
+    using type = _T;
+    using pointer = type*;
+
+    void operator()(pointer ptr)
+    {
+        static_assert(sizeof(type) > 0, "Can't delete incomplete type!");
+        delete ptr;
+    }
+};
+
+template <typename _T>
+struct default_delete<_T[]>
+{
+    using type = _T;
+    using pointer = type*;
+
+    void operator()(pointer ptr)
+    {
+        static_assert(sizeof(type) > 0, "Can't delete incomplete type!");
+        delete[] ptr;
+    }
+};
+
+template <typename _T, typename _Del = experimental::default_delete<_T>>
 class unique_ptr
 {
 public:
