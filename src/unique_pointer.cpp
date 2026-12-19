@@ -1,7 +1,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <iostream>
-#include <memory>
+#include <string>
 #include <utility>
 
 namespace experimental
@@ -145,6 +145,13 @@ unique_ptr<_T, _Del>::reference unique_ptr<_T, _Del>::operator*()
     return *m_ptr;
 }
 
+template <typename _T, typename _Del = default_delete<_T>, typename... Args>
+unique_ptr<_T, _Del> make_unique(Args... args)
+{
+    unique_ptr<_T, _Del> ptr = new _T(std::forward<Args>(args)...);
+    return ptr;
+}
+
 } // namespace experimental
 
 int main()
@@ -153,6 +160,9 @@ int main()
     experimental::unique_ptr<double> d_ptr = new double(4.2);
     assert(i_ptr.empty() && "i_ptr.empty() returned false");
     assert(d_ptr && "d_ptr.operator bool() returned false");
+
+    auto s_ptr = experimental::make_unique<std::string>("HelloWorld");
+    std::cout << *s_ptr << std::endl;
 
     return EXIT_SUCCESS;
 }
